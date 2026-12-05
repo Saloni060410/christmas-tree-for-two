@@ -1,0 +1,44 @@
+/* Design tokens. Style spine: Glassmorphism 2.0 over a warm, toy-like 3D room.
+   Components read these tokens only. */
+:root {
+  --color-ink: #1c1511;
+  --color-bone: #fbf3e6;
+  --color-bone-dim: #d9cdb9;
+  --color-pine: #2f6b3f;
+  --color-pine-deep: #1f4a2c;
+  --color-berry: #b3262c;
+  --color-berry-deep: #8f1c22;
+  --color-gold: #e9b44c;
+  --color-night: #1d2b2a;
+  --color-glass: rgba(28, 21, 17, 0.52);
+  --color-glass-strong: rgba(28, 21, 17, 0.74);
+  --color-glass-edge: rgba(255, 244, 226, 0.26);
+  --color-focus: #ffd98a;
+  --color-error: #ffb4a8;
+
+  --font-display: 'Fredoka Variable', 'Trebuchet MS', system-ui, sans-serif;
+  --font-text: 'Nunito Variable', system-ui, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-panel: 0 18px 48px rgba(10, 6, 4, 0.38);
+  --shadow-press: 0 3px 0 rgba(0, 0, 0, 0.28);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 320ms;
+
+  --panel-width: 22.5rem;
+  --tap: 44px;
+}
