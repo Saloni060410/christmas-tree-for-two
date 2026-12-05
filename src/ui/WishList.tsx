@@ -1,0 +1,54 @@
+import { useMemo } from 'react'
+import { useTree } from '../state/store'
+import { KindIcon } from './KindIcon'
+import { Sheet } from './Sheet'
+
+interface Props {
+  onClose?: () => void
+}
+
+/** Shown on the right once the wishes are open. One tap focuses that ornament on the tree. */
+export function WishList({ onClose }: Props) {
+  const ornaments = useTree((s) => s.ornaments)
+  const notes = useTree((s) => s.notes)
+  const role = useTree((s) => s.role)
+  const select = useTree((s) => s.select)
+
+  const groups = useMemo(() => {
+    const withText = ornaments.filter((o) => notes[o.id]).sort((a, b) => a.slot - b.slot)
+    const other = role === 'S' ? 'G' : 'S'
+    return [
+      { by: other, items: withText.filter((o) => o.placed_by === other) },
+      { by: role, items: withText.filter((o) => o.placed_by === role) },
+    ]
+  }, [ornaments, notes, role])
+
+  return (
+    <Sheet title="All the wishes" side="right" onClose={onClose}>
+      {groups.map((g) => (
+        <section key={g.by} className="wish-group">
+          <h3>{g.by === role ? `From you (${g.by})` : `From ${g.by}`} · {g.items.length}</h3>
+          {g.items.length === 0 && <p className="note-seal">Nothing here yet.</p>}
+          <ul>
+            {g.items.map((o) => (
+              <li key={o.id}>
+                <button
+                  type="button"
+                  className="wish-item"
+                  onClick={() => {
+                    select({ type: 'ornament', id: o.id })
+                    onClose?.()
+                  }}
+                >
+                  <span className="wish-icon" style={{ color: o.color ?? undefined }}><KindIcon kind={o.kind} /></span>
+                  <span className="wish-text">{notes[o.id]}</span>
+                  <span className="badge" aria-label={`From ${o.placed_by}`}>{o.placed_by}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Sheet>
+  )
+}
