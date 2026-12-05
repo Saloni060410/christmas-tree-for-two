@@ -10,3 +10,7 @@ dist
 .vscode
 .idea
 *.blend1
+
+# Music is supplied by the owner and may be copyrighted. Never commit it.
+public/audio/*
+!public/audio/.gitkeep
