@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { MathUtils, Vector3, type Group } from 'three'
 import { asFoot, asLights, isTintable } from '../lib/catalog'
@@ -175,6 +176,8 @@ function hasWebGL(): boolean {
 export function Scene() {
   const select = useTree((s) => s.select)
   const [lost, setLost] = useState(false)
+  // Starts sharp and drops to normal resolution if the device cannot hold its frame rate.
+  const [dpr, setDpr] = useState(1.5)
   const supported = useMemo(hasWebGL, [])
   const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, [])
 
@@ -190,12 +193,13 @@ export function Scene() {
   return (
     <Canvas
       className="scene"
-      dpr={[1, 1.5]}
+      dpr={[1, dpr]}
       camera={{ fov: 35, near: 0.1, far: 120, position: [Math.sin(VIEW.yaw) * VIEW.dist, VIEW.y, Math.cos(VIEW.yaw) * VIEW.dist] }}
       gl={{ powerPreference: 'high-performance' }}
       onPointerMissed={() => select(null)}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true))}
     >
+      <PerformanceMonitor flipflops={3} onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} onFallback={() => setDpr(1)} />
       <color attach="background" args={['#1d2b2a']} />
       <fog attach="fog" args={['#1d2b2a', 22, 40]} />
       <hemisphereLight args={['#ffe2b8', '#4a2f1d', 1.1]} />
