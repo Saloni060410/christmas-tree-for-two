@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LETTER_KIND, LETTER_MAX, WISH_MAX, kindLabel } from '../lib/catalog'
+import { LETTER_KIND, LETTER_MAX, WISH_MAX, isTintable, kindLabel } from '../lib/catalog'
 import { useRevealed } from '../state/hooks'
 import { useTree } from '../state/store'
 import { KindGrid, NoteField, Swatches } from './Picker'
@@ -69,7 +69,7 @@ function Mine({ id, revealed }: { id: string; revealed: boolean }) {
       {!isLetter && !locked && (
         <>
           <KindGrid value={o.kind} onChange={(k) => void recolor(id, k, o.color)} allowLetter={false} />
-          <Swatches value={o.color} onChange={(c) => void recolor(id, o.kind, c)} />
+          {isTintable(o.kind) && <Swatches value={o.color} onChange={(c) => void recolor(id, o.kind, c)} />}
         </>
       )}
       <NoteField

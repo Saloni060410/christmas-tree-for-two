@@ -26,7 +26,9 @@ export function createDemoApi(): TreeApi {
     mk(7, THEM, 'G', 'heart', '#e58aa0', 'A slow morning with you and nowhere to be.'),
     mk(22, THEM, 'G', 'bell', '#e9b44c'),
     mk(30, THEM, 'G', 'candy', '#c1272d', 'Learn to make your favourite pasta together.'),
-    mk(41, THEM, 'G', 'gingerbread', '#c9772b'),
+    mk(41, THEM, 'G', 'santa', '#c9772b'),
+    mk(18, ME, 'S', 'snowman', '#f4ecdc', 'Build a very ugly snowman with you.'),
+    mk(27, THEM, 'G', 'bow', '#e58aa0'),
   ]
   const listeners = new Set<() => void>()
   const ping = () => listeners.forEach((l) => l())

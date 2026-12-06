@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { DEFAULT_COLOR, KINDS, LETTER_KIND, LETTER_MAX, PALETTE, WISH_MAX } from '../lib/catalog'
+import { DEFAULT_COLOR, KINDS, LETTER_KIND, LETTER_MAX, PALETTE, WISH_MAX, isTintable } from '../lib/catalog'
 import { useTree } from '../state/store'
 import { KindIcon } from './KindIcon'
 import { Sheet } from './Sheet'
@@ -90,7 +90,7 @@ export function Picker({ slot }: { slot: number }) {
   return (
     <Sheet title="Hang an ornament" side="left" onClose={() => select(null)}>
       <KindGrid value={kind} onChange={setKind} letterTaken={letterTaken} allowLetter />
-      {!isLetter && <Swatches value={color} onChange={setColor} />}
+      {isTintable(kind) && <Swatches value={color} onChange={setColor} />}
       <NoteField
         label={isLetter ? `Your letter to ${other}` : 'A wish (optional)'}
         hint={isLetter ? `Write it here. ${other} can read it on 25 December.` : 'With a wish the ornament glows. Leave it empty for a plain decoration.'}
@@ -103,7 +103,7 @@ export function Picker({ slot }: { slot: number }) {
         type="button"
         className="btn btn-primary"
         disabled={isLetter && text.length === 0}
-        onClick={() => void place(slot, kind, isLetter ? '#f4ecdc' : color, text)}
+        onClick={() => void place(slot, kind, isTintable(kind) ? color : null, text)}
       >
         Hang it here
       </button>

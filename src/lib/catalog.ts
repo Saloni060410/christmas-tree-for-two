@@ -3,15 +3,18 @@ export const WISH_MAX = 280
 export const LETTER_MAX = 2000
 export const LETTER_KIND = 'letter'
 
+/** `node` is the object's name inside public/models/ornaments.glb. Tintable kinds take a colour from
+ *  the palette. The rest keep the colours of the model. */
 export const KINDS = [
-  { id: 'ball', label: 'Bauble' },
-  { id: 'star', label: 'Star' },
-  { id: 'bell', label: 'Bell' },
-  { id: 'candy', label: 'Candy cane' },
-  { id: 'heart', label: 'Heart' },
-  { id: 'gingerbread', label: 'Gingerbread' },
-  { id: 'snowflake', label: 'Snowflake' },
-  { id: 'sock', label: 'Stocking' },
+  { id: 'ball', label: 'Bauble', node: 'bauble', tint: true },
+  { id: 'star', label: 'Star', node: 'star', tint: true },
+  { id: 'heart', label: 'Heart', node: 'heart', tint: true },
+  { id: 'bow', label: 'Bow', node: 'bow', tint: true },
+  { id: 'bell', label: 'Bell', node: 'bell', tint: false },
+  { id: 'candy', label: 'Candy cane', node: 'candy', tint: false },
+  { id: 'sock', label: 'Stocking', node: 'stocking', tint: false },
+  { id: 'santa', label: 'Santa', node: 'santa', tint: false },
+  { id: 'snowman', label: 'Snowman', node: 'snowman', tint: false },
 ] as const
 
 export const PALETTE = [
@@ -26,7 +29,20 @@ export const PALETTE = [
 
 export const DEFAULT_COLOR = PALETTE[0]
 
+const BY_ID = new Map<string, (typeof KINDS)[number]>(KINDS.map((k) => [k.id, k]))
+
+/** Model node and tint flag for a stored kind. Unknown kinds fall back to the bauble. */
+export function kindModel(id: string): { node: string; tint: boolean } {
+  if (id === LETTER_KIND) return { node: 'letter', tint: false }
+  const k = BY_ID.get(id) ?? KINDS[0]
+  return { node: k.node, tint: k.tint }
+}
+
+export function isTintable(id: string): boolean {
+  return kindModel(id).tint
+}
+
 export function kindLabel(id: string): string {
   if (id === LETTER_KIND) return 'Letter'
-  return KINDS.find((k) => k.id === id)?.label ?? 'Ornament'
+  return BY_ID.get(id)?.label ?? 'Ornament'
 }

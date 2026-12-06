@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { CameraControls } from '@react-three/drei'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
-import type CameraControlsImpl from 'camera-controls'
+import { MathUtils, type Group } from 'three'
 import { SLOTS } from '../lib/slots'
 import { useTree } from '../state/store'
 import { OrnamentMesh } from './OrnamentMesh'
@@ -10,44 +9,89 @@ import { Room } from './Room'
 import { SlotMarker } from './SlotMarker'
 import { Tree } from './Tree'
 
-const HOME = { pos: [0, 3.6, 12.5], target: [0, 3.0, 0] } as const
+/** The tree model is 8 units tall. At 0.85 it fits on the rug and under the room's top edge. */
+const TREE_SCALE = 0.85
+const HOME = { y: 4.6, z: 16.5, lookY: 3.0 }
+const NEAR = { z: 10.5 }
 
-function CameraRig() {
-  const ref = useRef<CameraControlsImpl>(null)
+/** Slot angle seen from above, measured from +Z towards +X. */
+const slotAngle = (slot: number) => Math.atan2(SLOTS[slot].position[0], SLOTS[slot].position[2])
+
+function selectedSlot(): number | null {
+  const { selection, ornaments } = useTree.getState()
+  if (selection?.type === 'slot') return selection.slot
+  if (selection?.type === 'ornament') return ornaments.find((o) => o.id === selection.id)?.slot ?? null
+  return null
+}
+
+/** Drag sideways to spin the tree. Picking a slot or an ornament turns it to face you. */
+function Turntable({ children }: { children: React.ReactNode }) {
+  const group = useRef<Group>(null)
+  const goal = useRef(0)
+  const gl = useThree((s) => s.gl)
   const selection = useTree((s) => s.selection)
   const ornaments = useTree((s) => s.ornaments)
 
   useEffect(() => {
-    const c = ref.current
-    if (!c) return
-    c.setLookAt(...HOME.pos, ...HOME.target, false)
-  }, [])
+    const el = gl.domElement
+    let last: number | null = null
+    const down = (e: PointerEvent) => {
+      last = e.clientX
+    }
+    const move = (e: PointerEvent) => {
+      if (last === null) return
+      goal.current += (e.clientX - last) * 0.009
+      last = e.clientX
+    }
+    const up = () => {
+      last = null
+    }
+    el.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+  }, [gl])
 
   useEffect(() => {
-    const c = ref.current
-    if (!c) return
-    let slot: number | null = null
-    if (selection?.type === 'slot') slot = selection.slot
-    if (selection?.type === 'ornament') slot = ornaments.find((o) => o.id === selection.id)?.slot ?? null
+    const slot = selectedSlot()
     if (slot === null) return
-    const [x, y, z] = SLOTS[slot].position
-    const az = Math.atan2(x, z)
-    const dist = 9.5
-    c.setLookAt(Math.sin(az) * dist, y + 0.6, Math.cos(az) * dist, x * 0.6, y, z * 0.6, true)
+    // Take the nearest equivalent angle so the tree never spins the long way round.
+    const want = -slotAngle(slot)
+    const turns = Math.round((goal.current - want) / (Math.PI * 2))
+    goal.current = want + turns * Math.PI * 2
   }, [selection, ornaments])
 
-  return (
-    <CameraControls
-      ref={ref}
-      minDistance={5}
-      maxDistance={16}
-      minPolarAngle={0.9}
-      maxPolarAngle={1.7}
-      smoothTime={0.35}
-      truckSpeed={0}
-      dollySpeed={0.6}
-    />
-  )
+  useFrame((_, dt) => {
+    if (!group.current) return
+    const k = 1 - Math.exp(-dt * 7)
+    group.current.rotation.y += (goal.current - group.current.rotation.y) * k
+  })
+
+  return <group ref={group}>{children}</group>
+}
+
+/** Fixed camera that eases in towards the selected slot's height. */
+function CameraRig() {
+  useFrame(({ camera }, dt) => {
+    const slot = selectedSlot()
+    const y = slot === null ? HOME.y : SLOTS[slot].position[1] * TREE_SCALE + 0.9
+    const lookY = slot === null ? HOME.lookY : SLOTS[slot].position[1] * TREE_SCALE
+    const z = slot === null ? HOME.z : NEAR.z
+    const k = 1 - Math.exp(-dt * 4)
+    camera.position.y = MathUtils.lerp(camera.position.y, y, k)
+    camera.position.z = MathUtils.lerp(camera.position.z, z, k)
+    const cur = (camera.userData.lookY as number | undefined) ?? HOME.lookY
+    const next = MathUtils.lerp(cur, lookY, k)
+    camera.userData.lookY = next
+    camera.lookAt(0, next, 0)
+  })
+  return null
 }
 
 function Ornaments() {
@@ -108,7 +152,7 @@ export function Scene() {
     <Canvas
       className="scene"
       dpr={[1, 1.5]}
-      camera={{ fov: 35, near: 0.1, far: 80, position: [...HOME.pos] }}
+      camera={{ fov: 35, near: 0.1, far: 120, position: [0, HOME.y, HOME.z] }}
       gl={{ powerPreference: 'high-performance' }}
       onPointerMissed={() => select(null)}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true))}
@@ -118,9 +162,15 @@ export function Scene() {
       <hemisphereLight args={['#ffe2b8', '#4a2f1d', 0.9]} />
       <directionalLight position={[5, 9, 7]} intensity={1.1} color="#ffd9a8" />
       <pointLight position={[0, 3, 2.5]} intensity={14} distance={9} color="#ffb768" />
-      <Room />
-      <Tree />
-      <Ornaments />
+      <Suspense fallback={null}>
+        <Room />
+        <Turntable>
+          <group scale={TREE_SCALE}>
+            <Tree />
+            <Ornaments />
+          </group>
+        </Turntable>
+      </Suspense>
       <CameraRig />
       <EffectComposer multisampling={coarse ? 0 : 4}>
         <Bloom mipmapBlur luminanceThreshold={0.9} intensity={0.8} radius={0.7} />
