@@ -65,3 +65,15 @@ button stays disabled until the file exists.
 
 This repository is public. It contains no secrets, no wishes and no email addresses. Keys live in `.env`
 (ignored by git). Commits use the GitHub noreply address.
+
+## 3D models
+
+The tree, ornaments and room are glTF files in `public/models/`. They are exported from Blender as
+`*.raw.glb` (gitignored) and compressed with:
+
+```
+npm run models
+```
+
+The 50 slot positions in `src/lib/slots.generated.json` were generated from the tree mesh in Blender.
+Model authors are listed in [CREDITS.md](CREDITS.md).
