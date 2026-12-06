@@ -11,7 +11,7 @@ import { MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
 
 const dir = new URL('../public/models/', import.meta.url).pathname
-const TEXTURE_SIZE = { room: 2048 }
+const TEXTURE_SIZE = { room: 2048, 'foot-gifts': 1024, 'foot-train': 1024, 'foot-cottage': 1024 }
 
 await MeshoptEncoder.ready
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
