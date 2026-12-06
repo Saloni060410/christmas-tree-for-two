@@ -178,7 +178,8 @@ export function Scene() {
     >
       <color attach="background" args={['#1d2b2a']} />
       <fog attach="fog" args={['#1d2b2a', 22, 40]} />
-      <hemisphereLight args={['#ffe2b8', '#4a2f1d', 0.9]} />
+      <hemisphereLight args={['#ffe2b8', '#4a2f1d', 1.1]} />
+      <ambientLight intensity={0.35} color="#ffe9d0" />
       <directionalLight position={[5, 9, 7]} intensity={1.1} color="#ffd9a8" />
       <pointLight position={[0, 3, 2.5]} intensity={14} distance={9} color="#ffb768" />
       <Suspense fallback={null}>
