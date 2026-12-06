@@ -8,6 +8,13 @@ reduced textures) and compressed for the web with `npm run models`.
 | --- | --- |
 | Tree, topper, bauble, bow, star, candy cane, stocking, Santa and snowman ornaments | willowboxart |
 | Bell ornament | vendol21 |
+| Gingerbread ("Kawaii Gingerbread") | zhixson |
+| Penguin ("Christmas Penguin Plush") | Aleeckhart |
+| Reindeer ("Day 6 - Reindeer") | LillyanneTr |
+| Nutcracker | julialemke |
+| Gift ("Christmas Gift Box") | Jerovdl |
+| Snowflake ("CC0 - Snowflake") | plaggy |
+| Mitten | ApprenticeRaccoon |
 | Living room | HaadiyahUmar |
 
 The heart and the letter envelope were modelled for this project.
