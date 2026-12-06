@@ -1,4 +1,4 @@
-import type { Note, Ornament, OrnamentPatch, TreeState } from './types'
+import type { Note, Ornament, OrnamentPatch, TreeState, TreeStyle } from './types'
 
 export interface TreeApi {
   getUserId(): Promise<string | null>
@@ -16,6 +16,9 @@ export interface TreeApi {
   removeOrnament(id: string): Promise<void>
   saveNote(ornamentId: string, body: string): Promise<void>
   removeNote(ornamentId: string): Promise<void>
+  loadStyle(): Promise<TreeStyle>
+  saveStyle(patch: Partial<TreeStyle>): Promise<void>
+  /** Calls back when an ornament or the tree style changes, from either of you. */
   subscribe(onChange: () => void): () => void
 }
 

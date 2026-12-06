@@ -31,4 +31,10 @@ export interface OrnamentPatch {
   slot?: number
 }
 
+/** What the tree wears and what stands at its foot. Both are shared, and either of you can change them. */
+export interface TreeStyle {
+  lights: string
+  foot: string
+}
+
 export class UserFacingError extends Error {}

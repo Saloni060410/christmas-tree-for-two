@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import { getApi } from '../lib/api'
 import { DEFAULT_COLOR, KINDS } from '../lib/catalog'
-import { UserFacingError, type Ornament, type Role } from '../lib/types'
+import { UserFacingError, type Ornament, type Role, type TreeStyle } from '../lib/types'
 
 export type Selection = { type: 'slot'; slot: number } | { type: 'ornament'; id: string } | null
 export type Panel = 'shelf' | 'wishes' | null
+/** What the shelf is showing. The spots on the tree only appear on the ornaments tab. */
+export type ShelfTab = 'ornaments' | 'lights' | 'foot'
 export type Phase = 'boot' | 'signed-out' | 'loading' | 'ready' | 'error'
 
 interface Store {
@@ -23,13 +25,19 @@ interface Store {
   draft: { kind: string; color: string }
   /** Right-hand panel. While it shows the shelf, the empty spots on the tree are visible. */
   panel: Panel
+  shelfTab: ShelfTab
+  /** Lights and foot decoration, shared by both of you. */
+  style: TreeStyle
 
   boot(): Promise<void>
   signOut(): Promise<void>
   refreshOrnaments(): Promise<void>
   refreshNotes(): Promise<void>
+  refreshStyle(): Promise<void>
   select(sel: Selection): void
   setPanel(panel: Panel): void
+  setShelfTab(tab: ShelfTab): void
+  setStyle(patch: Partial<TreeStyle>): Promise<void>
   setDraft(patch: Partial<{ kind: string; color: string }>): void
   say(text: string): void
   finishIntro(): void
@@ -51,7 +59,7 @@ export const useTree = create<Store>((set, get) => {
     const api = await getApi()
     set({ userId, phase: 'loading', error: null })
     try {
-      const [state, ornaments, notes] = await Promise.all([api.loadState(), api.loadOrnaments(), api.loadNotes()])
+      const [state, ornaments, notes, style] = await Promise.all([api.loadState(), api.loadOrnaments(), api.loadNotes(), api.loadStyle()])
       if (!state.role) throw new UserFacingError('This tree is private.')
       set({
         role: state.role,
@@ -59,10 +67,14 @@ export const useTree = create<Store>((set, get) => {
         clockOffsetMs: state.nowMs - Date.now(),
         ornaments,
         notes: Object.fromEntries(notes.map((n) => [n.ornament_id, n.body])),
+        style,
         phase: 'ready',
       })
       stopLive?.()
-      stopLive = api.subscribe(() => void get().refreshOrnaments())
+      stopLive = api.subscribe(() => {
+        void get().refreshOrnaments()
+        void get().refreshStyle()
+      })
     } catch (e) {
       set({ phase: 'error', error: message(e) })
     }
@@ -82,6 +94,8 @@ export const useTree = create<Store>((set, get) => {
     introDone: false,
     draft: { kind: KINDS[0].id, color: DEFAULT_COLOR },
     panel: null,
+    shelfTab: 'ornaments',
+    style: { lights: 'off', foot: 'off' },
 
     async boot() {
       try {
@@ -90,7 +104,7 @@ export const useTree = create<Store>((set, get) => {
           if (uid && get().userId !== uid) void load(uid)
           if (!uid) {
             stopLive?.()
-            set({ phase: 'signed-out', userId: null, role: null, ornaments: [], notes: {}, selection: null, introDone: false })
+            set({ phase: 'signed-out', userId: null, role: null, ornaments: [], notes: {}, style: { lights: 'off', foot: 'off' }, selection: null, introDone: false })
           }
         })
         const uid = await api.getUserId()
@@ -124,6 +138,14 @@ export const useTree = create<Store>((set, get) => {
       }
     },
 
+    async refreshStyle() {
+      try {
+        set({ style: await (await getApi()).loadStyle() })
+      } catch (e) {
+        fail(e)
+      }
+    },
+
     select: (selection) => set({ selection }),
     setPanel: (panel) =>
       set((s) => ({
@@ -131,6 +153,18 @@ export const useTree = create<Store>((set, get) => {
         // Spots are only offered while the shelf is open, so a half-made choice goes with it.
         selection: panel !== 'shelf' && s.selection?.type === 'slot' ? null : s.selection,
       })),
+    setShelfTab: (shelfTab) =>
+      set((s) => ({ shelfTab, selection: shelfTab !== 'ornaments' && s.selection?.type === 'slot' ? null : s.selection })),
+    async setStyle(patch) {
+      const before = get().style
+      set({ style: { ...before, ...patch } })
+      try {
+        await (await getApi()).saveStyle(patch)
+      } catch (e) {
+        set({ style: before })
+        fail(e)
+      }
+    },
     setDraft: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
     finishIntro: () => set({ introDone: true }),
     say: (text) => set({ toast: { id: ++toastSeq, text } }),

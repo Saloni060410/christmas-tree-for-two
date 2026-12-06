@@ -1,6 +1,6 @@
 import { createClient, type PostgrestError } from '@supabase/supabase-js'
 import type { TreeApi } from './api'
-import { UserFacingError, type Note, type Ornament, type Role, type TreeState } from './types'
+import { UserFacingError, type Note, type Ornament, type Role, type TreeState, type TreeStyle } from './types'
 
 const COLUMNS = 'id, slot, owner_id, placed_by, kind, color, has_wish'
 
@@ -82,10 +82,20 @@ export function createSupabaseApi(): TreeApi {
       const { error } = await db.from('ornament_notes').delete().eq('ornament_id', ornamentId)
       if (error) throw explain(error)
     },
+    async loadStyle() {
+      const { data, error } = await db.from('tree_style').select('lights, foot').eq('id', 1).single()
+      if (error) throw explain(error)
+      return data as TreeStyle
+    },
+    async saveStyle(patch) {
+      const { error } = await db.from('tree_style').update(patch).eq('id', 1)
+      if (error) throw explain(error)
+    },
     subscribe(onChange) {
       const channel = db
-        .channel('ornaments-live')
+        .channel('tree-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'ornaments' }, onChange)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tree_style' }, onChange)
         .subscribe()
       return () => {
         void db.removeChannel(channel)

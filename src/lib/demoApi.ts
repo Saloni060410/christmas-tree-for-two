@@ -2,7 +2,7 @@
 // Open http://localhost:5173/?demo  (add &reveal to see the 25 Dec state, &sample for a few example ornaments).
 // It is never imported by production builds: getApi() guards it with import.meta.env.DEV.
 import type { TreeApi } from './api'
-import { UserFacingError, type Note, type Ornament, type Role } from './types'
+import { UserFacingError, type Note, type Ornament, type Role, type TreeStyle } from './types'
 
 const ME = 'demo-me'
 const THEM = 'demo-them'
@@ -31,6 +31,7 @@ export function createDemoApi(): TreeApi {
     mk(18, ME, 'S', 'snowman', '#f4ecdc', 'Build a very ugly snowman with you.'),
     mk(27, THEM, 'G', 'bow', '#e58aa0'),
   ]
+  const style: TreeStyle = { lights: 'off', foot: 'off' }
   const listeners = new Set<() => void>()
   const ping = () => listeners.forEach((l) => l())
   const canRead = (n: Note) => n.owner_id === ME || Date.now() >= revealAtMs
@@ -71,6 +72,11 @@ export function createDemoApi(): TreeApi {
       notes.delete(ornamentId)
       const o = ornaments.find((x) => x.id === ornamentId)
       if (o) o.has_wish = false
+    },
+    loadStyle: async () => ({ ...style }),
+    async saveStyle(patch) {
+      Object.assign(style, patch)
+      ping()
     },
     subscribe(onChange) {
       listeners.add(onChange)

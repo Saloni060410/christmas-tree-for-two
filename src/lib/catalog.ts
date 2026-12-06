@@ -58,3 +58,28 @@ export function kindLabel(id: string): string {
 export function thumbUrl(id: string): string {
   return `${import.meta.env.BASE_URL}ornaments/${id}.webp`
 }
+
+/** Strings of lights for the tree. Drawn in code (see scene/TreeLights.tsx). */
+export const LIGHTS = [
+  { id: 'off', label: 'None', hint: 'Bare branches' },
+  { id: 'warm', label: 'Warm glow', hint: 'Soft white, gently breathing' },
+  { id: 'rainbow', label: 'Rainbow', hint: 'Colours chasing round the tree' },
+  { id: 'icy', label: 'Icy twinkle', hint: 'Cool white, sparkling at random' },
+  { id: 'rose', label: 'Rose and gold', hint: 'Pink and gold, blinking in turn' },
+] as const
+
+/** What stands on the rug at the foot of the tree. Models live in public/models/foot-*.glb. */
+export const FOOT = [
+  { id: 'off', label: 'Nothing', hint: 'Just the rug' },
+  { id: 'gifts', label: 'Gift pile', hint: 'Presents under the tree' },
+  { id: 'train', label: 'Toy train', hint: 'Circling the tree on its track' },
+  { id: 'cottage', label: 'Gingerbread cottage', hint: 'A cookie house with candy canes' },
+  { id: 'snowmen', label: 'Snowmen', hint: 'A big one and a small one' },
+] as const
+
+export type LightsId = (typeof LIGHTS)[number]['id']
+export type FootId = (typeof FOOT)[number]['id']
+
+/** Unknown names from the server (or from a newer version of the site) mean "off". */
+export const asLights = (id: string): LightsId => LIGHTS.find((l) => l.id === id)?.id ?? 'off'
+export const asFoot = (id: string): FootId => FOOT.find((f) => f.id === id)?.id ?? 'off'
