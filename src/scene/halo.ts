@@ -19,3 +19,24 @@ export function getHaloTexture(): CanvasTexture {
   texture.colorSpace = SRGBColorSpace
   return texture
 }
+
+let ring: CanvasTexture | null = null
+
+/** Flat double circle in yellow, used for the empty spots on the tree. Built once and shared. */
+export function getRingTexture(): CanvasTexture {
+  if (ring) return ring
+  const size = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  ctx.strokeStyle = '#f5c518'
+  ctx.lineWidth = 6
+  for (const r of [56, 34]) {
+    ctx.beginPath()
+    ctx.arc(size / 2, size / 2, r, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+  ring = new CanvasTexture(canvas)
+  ring.colorSpace = SRGBColorSpace
+  return ring
+}

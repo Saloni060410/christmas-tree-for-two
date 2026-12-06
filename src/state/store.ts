@@ -4,6 +4,7 @@ import { DEFAULT_COLOR, KINDS } from '../lib/catalog'
 import { UserFacingError, type Ornament, type Role } from '../lib/types'
 
 export type Selection = { type: 'slot'; slot: number } | { type: 'ornament'; id: string } | null
+export type Panel = 'shelf' | 'wishes' | null
 export type Phase = 'boot' | 'signed-out' | 'loading' | 'ready' | 'error'
 
 interface Store {
@@ -20,12 +21,15 @@ interface Store {
   introDone: boolean
   /** The ornament chosen on the shelf, waiting for a slot. */
   draft: { kind: string; color: string }
+  /** Right-hand panel. While it shows the shelf, the empty spots on the tree are visible. */
+  panel: Panel
 
   boot(): Promise<void>
   signOut(): Promise<void>
   refreshOrnaments(): Promise<void>
   refreshNotes(): Promise<void>
   select(sel: Selection): void
+  setPanel(panel: Panel): void
   setDraft(patch: Partial<{ kind: string; color: string }>): void
   say(text: string): void
   finishIntro(): void
@@ -77,6 +81,7 @@ export const useTree = create<Store>((set, get) => {
     toast: null,
     introDone: false,
     draft: { kind: KINDS[0].id, color: DEFAULT_COLOR },
+    panel: null,
 
     async boot() {
       try {
@@ -120,6 +125,12 @@ export const useTree = create<Store>((set, get) => {
     },
 
     select: (selection) => set({ selection }),
+    setPanel: (panel) =>
+      set((s) => ({
+        panel,
+        // Spots are only offered while the shelf is open, so a half-made choice goes with it.
+        selection: panel !== 'shelf' && s.selection?.type === 'slot' ? null : s.selection,
+      })),
     setDraft: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
     finishIntro: () => set({ introDone: true }),
     say: (text) => set({ toast: { id: ++toastSeq, text } }),

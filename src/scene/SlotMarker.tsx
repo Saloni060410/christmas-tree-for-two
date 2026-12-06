@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { AdditiveBlending, type Group } from 'three'
-import { getHaloTexture } from './halo'
+import type { Sprite } from 'three'
+import { getRingTexture } from './halo'
 
 interface Props {
   position: [number, number, number]
@@ -9,16 +9,16 @@ interface Props {
   onPick: () => void
 }
 
-/** A soft glowing dot where an ornament can go. */
+/** A yellow double circle marking where an ornament can hang. Only shown while the shelf is open. */
 export function SlotMarker({ position, selected, onPick }: Props) {
-  const dot = useRef<Group>(null)
+  const ring = useRef<Sprite>(null)
   const [hover, setHover] = useState(false)
 
-  useFrame(({ clock }) => {
-    if (!dot.current) return
-    const base = selected ? 1.5 : hover ? 1.35 : 1
-    const s = base + Math.sin(clock.elapsedTime * 2.2 + position[1] * 3) * 0.12
-    dot.current.scale.setScalar(s)
+  useFrame(() => {
+    if (!ring.current) return
+    const goal = (selected ? 0.62 : hover ? 0.56 : 0.46)
+    const s = ring.current.scale.x
+    ring.current.scale.setScalar(s + (goal - s) * 0.2)
   })
 
   const pick = (e: ThreeEvent<MouseEvent>) => {
@@ -28,15 +28,9 @@ export function SlotMarker({ position, selected, onPick }: Props) {
 
   return (
     <group position={position}>
-      <group ref={dot}>
-        <mesh>
-          <sphereGeometry args={[0.07, 12, 12]} />
-          <meshBasicMaterial color={selected ? '#ffd98a' : '#fff6e0'} toneMapped={false} />
-        </mesh>
-        <sprite scale={[0.55, 0.55, 1]}>
-          <spriteMaterial map={getHaloTexture()} color={selected ? '#ffc24d' : '#ffe9b8'} blending={AdditiveBlending} transparent opacity={selected ? 0.9 : 0.55} depthWrite={false} toneMapped={false} />
-        </sprite>
-      </group>
+      <sprite ref={ring} scale={[0.46, 0.46, 1]}>
+        <spriteMaterial map={getRingTexture()} transparent opacity={selected ? 1 : 0.9} toneMapped={false} />
+      </sprite>
       <mesh
         onClick={pick}
         onPointerOver={(e) => {

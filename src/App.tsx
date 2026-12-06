@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { useMediaQuery, useRevealed } from './state/hooks'
 import { useTree } from './state/store'
 import { AuthGate } from './ui/AuthGate'
@@ -24,17 +24,21 @@ function Loading({ text }: { text: string }) {
 function Tree() {
   const introDone = useTree((s) => s.introDone)
   const selection = useTree((s) => s.selection)
-  const wishCount = useTree((s) => Object.keys(s.notes).length)
-  const select = useTree((s) => s.select)
+  const panel = useTree((s) => s.panel)
+  const setPanel = useTree((s) => s.setPanel)
   const revealed = useRevealed()
   const mobile = useMediaQuery('(max-width: 760px)')
-  const [listOpen, setListOpen] = useState(false)
 
+  // Wide screens open the right panel once the intro is done. Phones keep the room clear.
   useEffect(() => {
-    if (selection) setListOpen(false)
-  }, [selection])
+    if (introDone) setPanel(mobile ? null : revealed ? 'wishes' : 'shelf')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [introDone])
 
-  const showList = revealed && mobile && listOpen
+  // On phones the wish list is a bottom sheet, so it makes way for whatever is tapped next.
+  useEffect(() => {
+    if (mobile && selection && useTree.getState().panel === 'wishes') setPanel(null)
+  }, [mobile, selection, setPanel])
 
   return (
     <>
@@ -45,18 +49,11 @@ function Tree() {
         <Intro />
       ) : (
         <>
-          <Hud
-            wishCount={wishCount}
-            showListButton={revealed && mobile}
-            onOpenList={() => {
-              select(null)
-              setListOpen(true)
-            }}
-          />
+          <Hud />
           {selection?.type === 'slot' && <Picker key={selection.slot} slot={selection.slot} />}
           {selection?.type === 'ornament' && <Detail key={selection.id} id={selection.id} />}
-          {!mobile && <Dock />}
-          {showList && <WishList onClose={() => setListOpen(false)} />}
+          {!mobile && panel && <Dock />}
+          {mobile && panel === 'wishes' && <WishList onClose={() => setPanel(null)} />}
         </>
       )}
       <Toast />

@@ -31,16 +31,14 @@ function SpeakerIcon({ off }: { off: boolean }) {
   )
 }
 
-interface Props {
-  wishCount: number
-  onOpenList: () => void
-  showListButton: boolean
-}
-
-export function Hud({ wishCount, onOpenList, showListButton }: Props) {
+export function Hud() {
   const role = useTree((s) => s.role)
   const ornaments = useTree((s) => s.ornaments)
   const signOut = useTree((s) => s.signOut)
+  const panel = useTree((s) => s.panel)
+  const setPanel = useTree((s) => s.setPanel)
+  const wishCount = useTree((s) => Object.keys(s.notes).length)
+  const revealed = useRevealed()
   const { muted, missing, toggle } = useMusic()
   const mine = useMemo(() => ornaments.filter((o) => o.placed_by === role).length, [ornaments, role])
 
@@ -55,8 +53,11 @@ export function Hud({ wishCount, onOpenList, showListButton }: Props) {
         <Countdown />
       </div>
       <div className="hud-right glass">
-        {showListButton && (
-          <button type="button" className="btn btn-small" onClick={onOpenList}>
+        <button type="button" className="btn btn-small" aria-pressed={panel === 'shelf'} onClick={() => setPanel(panel === 'shelf' ? null : 'shelf')}>
+          {panel === 'shelf' ? 'Done decorating' : 'Decorate'}
+        </button>
+        {revealed && (
+          <button type="button" className="btn btn-small" aria-pressed={panel === 'wishes'} onClick={() => setPanel(panel === 'wishes' ? null : 'wishes')}>
             Wishes ({wishCount})
           </button>
         )}

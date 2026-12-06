@@ -25,7 +25,7 @@ export function Shelf() {
               ? 'The tree is full.'
               : selection?.type === 'slot'
                 ? 'Add a wish on the left, then hang it.'
-                : 'Now tap a glowing dot on the tree.'}
+                : 'Now tap a yellow circle on the tree.'}
           </span>
         </p>
       </div>
