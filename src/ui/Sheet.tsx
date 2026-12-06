@@ -5,6 +5,8 @@ interface Props {
   title: string
   side: 'left' | 'right'
   onClose?: () => void
+  /** On a phone, a short sheet that leaves the tree visible and touchable, for choices that show on the tree. */
+  peek?: boolean
   children: ReactNode
 }
 
@@ -12,8 +14,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textar
 
 /** Side panel on desktop. On phones it becomes a modal bottom sheet with a focus trap,
  *  Esc to close, scroll lock and a tappable backdrop. */
-export function Sheet({ title, side, onClose, children }: Props) {
-  const modal = useMediaQuery('(max-width: 760px)')
+export function Sheet({ title, side, onClose, peek, children }: Props) {
+  const phone = useMediaQuery('(max-width: 760px)')
+  const modal = phone && !peek
   const ref = useRef<HTMLElement>(null)
   const titleId = useId()
   const closeRef = useRef(onClose)
@@ -57,7 +60,7 @@ export function Sheet({ title, side, onClose, children }: Props) {
       {modal && <div className="backdrop" onClick={onClose} aria-hidden="true" />}
       <aside
         ref={ref}
-        className={`sheet sheet-${side} glass`}
+        className={`sheet sheet-${side} glass${peek ? ' sheet-peek' : ''}`}
         role={modal ? 'dialog' : 'complementary'}
         aria-modal={modal || undefined}
         aria-labelledby={titleId}

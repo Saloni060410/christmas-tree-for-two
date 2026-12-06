@@ -25,6 +25,7 @@ function Tree() {
   const introDone = useTree((s) => s.introDone)
   const selection = useTree((s) => s.selection)
   const panel = useTree((s) => s.panel)
+  const shelfTab = useTree((s) => s.shelfTab)
   const setPanel = useTree((s) => s.setPanel)
   const revealed = useRevealed()
   const mobile = useMediaQuery('(max-width: 760px)')
@@ -52,7 +53,7 @@ function Tree() {
           <Hud />
           {selection?.type === 'slot' && <Picker key={selection.slot} slot={selection.slot} />}
           {selection?.type === 'ornament' && <Detail key={selection.id} id={selection.id} />}
-          {!mobile && panel && <Dock />}
+          {panel && (!mobile || (panel === 'shelf' && shelfTab !== 'ornaments')) && <Dock />}
           {mobile && panel === 'wishes' && <WishList onClose={() => setPanel(null)} />}
         </>
       )}

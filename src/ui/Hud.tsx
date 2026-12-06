@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { SLOT_COUNT } from '../lib/catalog'
-import { useNow, useRevealed } from '../state/hooks'
+import { useMediaQuery, useNow, useRevealed } from '../state/hooks'
 import { useMusic } from '../state/music'
 import { useTree } from '../state/store'
 
@@ -37,9 +37,15 @@ export function Hud() {
   const signOut = useTree((s) => s.signOut)
   const panel = useTree((s) => s.panel)
   const setPanel = useTree((s) => s.setPanel)
+  const shelfTab = useTree((s) => s.shelfTab)
+  const setShelfTab = useTree((s) => s.setShelfTab)
+  const mobile = useMediaQuery('(max-width: 760px)')
   const wishCount = useTree((s) => Object.keys(s.notes).length)
   const revealed = useRevealed()
   const { muted, missing, toggle } = useMusic()
+  // On a phone the ornament spots and the lights/foot sheet are separate modes, so each button tracks its own.
+  const deco = panel === 'shelf' && (!mobile || shelfTab === 'ornaments')
+  const styling = mobile && panel === 'shelf' && shelfTab !== 'ornaments'
   const mine = useMemo(() => ornaments.filter((o) => o.placed_by === role).length, [ornaments, role])
 
   return (
@@ -53,9 +59,32 @@ export function Hud() {
         <Countdown />
       </div>
       <div className="hud-right glass">
-        <button type="button" className="btn btn-small" aria-pressed={panel === 'shelf'} onClick={() => setPanel(panel === 'shelf' ? null : 'shelf')}>
-          {panel === 'shelf' ? 'Done decorating' : 'Decorate'}
+        <button
+          type="button"
+          className="btn btn-small"
+          aria-pressed={deco}
+          onClick={() => {
+            if (deco) return setPanel(null)
+            setShelfTab('ornaments')
+            setPanel('shelf')
+          }}
+        >
+          {deco ? 'Done decorating' : 'Decorate'}
         </button>
+        {mobile && (
+          <button
+            type="button"
+            className="btn btn-small"
+            aria-pressed={styling}
+            onClick={() => {
+              if (styling) return setPanel(null)
+              setShelfTab('lights')
+              setPanel('shelf')
+            }}
+          >
+            Lights and foot
+          </button>
+        )}
         {revealed && (
           <button type="button" className="btn btn-small" aria-pressed={panel === 'wishes'} onClick={() => setPanel(panel === 'wishes' ? null : 'wishes')}>
             Wishes ({wishCount})
