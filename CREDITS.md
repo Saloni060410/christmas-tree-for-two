@@ -16,7 +16,11 @@ reduced textures) and compressed for the web with `npm run models`.
 | Snowflake ("CC0 - Snowflake") | plaggy |
 | Mitten | ApprenticeRaccoon |
 | Living room | HaadiyahUmar |
+| Foot decoration: gift pile and single gifts | Saritasa |
+| Foot decoration: toy train | Sasha.Vladyka |
+| Foot decoration: gingerbread cottage | Arsyuta777 |
+| Foot decoration: snowman | sheana |
 
-The heart and the letter envelope were modelled for this project.
+The heart, the letter envelope, the train track and the string lights were made for this project.
 
 TODO(credits): add the exact Sketchfab page link for each model before the site is shared publicly.

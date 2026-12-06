@@ -39,6 +39,8 @@ Try the screens without logging in (dev server only, nothing is saved):
 
 - `http://localhost:5173/?demo` shows the tree before 25 December
 - `http://localhost:5173/?demo&reveal` shows the 25 December state
+- the Decorate panel has three tabs: Ornaments, Lights (4 light styles) and Foot (gifts, train, cottage, snowmen). Lights and foot are shared and saved in the `tree_style` table
+- `node scripts/make-light-path.mjs` re-lays the string of lights if the tree model changes
 - add `&sample` to either to start with nine example ornaments; without it the demo tree is empty
 
 ## Backend
