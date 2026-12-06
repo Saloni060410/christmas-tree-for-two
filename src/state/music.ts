@@ -35,7 +35,10 @@ export const useMusic = create<MusicStore>((set, get) => ({
 
   start() {
     if (audio) return
-    audio = new Audio(SRC)
+    audio = new Audio()
+    // The track is long. Do not fetch any of it until it is played, so it never competes with the models.
+    audio.preload = 'none'
+    audio.src = SRC
     audio.loop = true
     audio.volume = 0
     audio.addEventListener('error', () => set({ missing: true }))
