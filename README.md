@@ -39,6 +39,7 @@ Try the screens without logging in (dev server only, nothing is saved):
 
 - `http://localhost:5173/?demo` shows the tree before 25 December
 - `http://localhost:5173/?demo&reveal` shows the 25 December state
+- add `&sample` to either to start with nine example ornaments; without it the demo tree is empty
 
 ## Backend
 

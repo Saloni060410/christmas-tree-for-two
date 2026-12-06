@@ -1,5 +1,5 @@
 // Dev-only, in-memory stand-in so the screens can be tried without logging in.
-// Open http://localhost:5173/?demo  (add &reveal to see the 25 Dec state).
+// Open http://localhost:5173/?demo  (add &reveal to see the 25 Dec state, &sample for a few example ornaments).
 // It is never imported by production builds: getApi() guards it with import.meta.env.DEV.
 import type { TreeApi } from './api'
 import { UserFacingError, type Note, type Ornament, type Role } from './types'
@@ -19,7 +19,8 @@ export function createDemoApi(): TreeApi {
     return o
   }
   const notes = new Map<string, Note>()
-  const ornaments: Ornament[] = [
+  const sample = new URLSearchParams(location.search).has('sample')
+  const ornaments: Ornament[] = !sample ? [] : [
     mk(0, ME, 'S', 'ball', '#c1272d'),
     mk(4, ME, 'S', 'star', '#e9b44c', 'Dinner at that tiny ramen place, no phones.'),
     mk(13, ME, 'S', 'letter', '#f4ecdc', 'Dear G, you make every ordinary day feel like a small holiday.'),
