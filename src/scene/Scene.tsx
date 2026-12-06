@@ -2,13 +2,15 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { MathUtils, Vector3, type Group } from 'three'
-import { isTintable } from '../lib/catalog'
+import { asFoot, asLights, isTintable } from '../lib/catalog'
 import { SLOTS } from '../lib/slots'
 import { useTree } from '../state/store'
+import { FootDecor } from './FootDecor'
 import { GhostOrnament, OrnamentMesh } from './OrnamentMesh'
 import { Room } from './Room'
 import { SlotMarker } from './SlotMarker'
 import { Tree } from './Tree'
+import { TreeLights } from './TreeLights'
 
 /** The tree model is 8 units tall. At 0.85 it fits on the rug and under the room's top edge. */
 const TREE_SCALE = 0.85
@@ -18,7 +20,12 @@ const VIEW = { yaw: 0.5, dist: 16.2, y: 4.6, tx: 0, ty: 3.6, tz: 0, near: 10.5 }
 /** With a side panel open on a wide screen, the view slides over so the tree sits in the free space
  *  to the left of it. The distances differ so the tree is the same size in both views. */
 const VIEW_PANEL = { ...VIEW, dist: 15, y: 4.4, tx: 2.2, tz: -1.2 }
-const view = () => (useTree.getState().panel !== null && window.innerWidth > 760 ? VIEW_PANEL : VIEW)
+/** On a phone the two rows of buttons sit over the top of the screen, so the tree sits a little lower. */
+const VIEW_PHONE = { ...VIEW, dist: 18, ty: 4.6 }
+const view = () => {
+  if (window.innerWidth <= 760) return VIEW_PHONE
+  return useTree.getState().panel !== null ? VIEW_PANEL : VIEW
+}
 
 /** Slot angle seen from above, measured from +Z towards +X. */
 const slotAngle = (slot: number) => Math.atan2(SLOTS[slot].position[0], SLOTS[slot].position[2])
@@ -115,7 +122,7 @@ function Ornaments() {
   const selection = useTree((s) => s.selection)
   const select = useTree((s) => s.select)
   const draft = useTree((s) => s.draft)
-  const decorating = useTree((s) => s.panel === 'shelf')
+  const decorating = useTree((s) => s.panel === 'shelf' && s.shelfTab === 'ornaments')
   const taken = useMemo(() => new Set(ornaments.map((o) => o.slot)), [ornaments])
 
   return (
@@ -142,6 +149,16 @@ function Ornaments() {
           />
         ),
       )}
+    </>
+  )
+}
+
+function Style() {
+  const style = useTree((s) => s.style)
+  return (
+    <>
+      <TreeLights mode={asLights(style.lights)} />
+      <FootDecor kind={asFoot(style.foot)} />
     </>
   )
 }
@@ -190,6 +207,7 @@ export function Scene() {
         <Turntable>
           <group scale={TREE_SCALE}>
             <Tree />
+            <Style />
             <Ornaments />
           </group>
         </Turntable>
