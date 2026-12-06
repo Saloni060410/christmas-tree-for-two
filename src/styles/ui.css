@@ -402,3 +402,112 @@
     z-index: 5;
   }
 }
+
+/* Ornament shelf */
+.shelf {
+  display: grid;
+  gap: var(--space-4);
+}
+.shelf-colours {
+  display: grid;
+  gap: var(--space-2);
+}
+.shelf-colours h3 {
+  font-size: 0.95rem;
+  color: var(--color-gold);
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 244, 226, 0.08);
+}
+.chosen p {
+  display: grid;
+  gap: 2px;
+  font-size: 0.85rem;
+  color: var(--color-bone-dim);
+}
+.chosen strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-bone);
+}
+.chosen .thumb {
+  width: 4.4rem;
+  height: 4.4rem;
+  flex: none;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: rgba(10, 6, 4, 0.3);
+}
+.tabs button {
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.tabs button[aria-selected='true'] {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 3.4rem;
+  height: 3.4rem;
+  isolation: isolate;
+}
+.thumb-img,
+.thumb-tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.thumb-img {
+  object-fit: contain;
+}
+.thumb-tint {
+  background: var(--tint);
+  -webkit-mask: var(--mask) center / contain no-repeat;
+  mask: var(--mask) center / contain no-repeat;
+}
+.thumb-multiply {
+  mix-blend-mode: multiply;
+}
+.kind-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.kind {
+  min-height: 5.6rem;
+}
+
+.change-look {
+  display: grid;
+  gap: var(--space-3);
+}
+.change-look summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--color-gold);
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+}
+.change-look[open] summary {
+  margin-bottom: var(--space-2);
+}

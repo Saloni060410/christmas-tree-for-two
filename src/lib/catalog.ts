@@ -10,11 +10,18 @@ export const KINDS = [
   { id: 'star', label: 'Star', node: 'star', tint: true },
   { id: 'heart', label: 'Heart', node: 'heart', tint: true },
   { id: 'bow', label: 'Bow', node: 'bow', tint: true },
+  { id: 'snowflake', label: 'Snowflake', node: 'snowflake', tint: true },
+  { id: 'mitten', label: 'Mitten', node: 'mitten', tint: true },
   { id: 'bell', label: 'Bell', node: 'bell', tint: false },
   { id: 'candy', label: 'Candy cane', node: 'candy', tint: false },
   { id: 'sock', label: 'Stocking', node: 'stocking', tint: false },
   { id: 'santa', label: 'Santa', node: 'santa', tint: false },
   { id: 'snowman', label: 'Snowman', node: 'snowman', tint: false },
+  { id: 'gingerbread', label: 'Gingerbread', node: 'ginger', tint: false },
+  { id: 'penguin', label: 'Penguin', node: 'penguin', tint: false },
+  { id: 'reindeer', label: 'Reindeer', node: 'reindeer', tint: false },
+  { id: 'nutcracker', label: 'Nutcracker', node: 'nutcracker', tint: false },
+  { id: 'gift', label: 'Gift', node: 'gift', tint: false },
 ] as const
 
 export const PALETTE = [
@@ -45,4 +52,9 @@ export function isTintable(id: string): boolean {
 export function kindLabel(id: string): string {
   if (id === LETTER_KIND) return 'Letter'
   return BY_ID.get(id)?.label ?? 'Ornament'
+}
+
+/** Preview picture of an ornament, rendered from the model. Recolourable ones are white. */
+export function thumbUrl(id: string): string {
+  return `${import.meta.env.BASE_URL}ornaments/${id}.webp`
 }

@@ -3,6 +3,7 @@ import { useMediaQuery, useRevealed } from './state/hooks'
 import { useTree } from './state/store'
 import { AuthGate } from './ui/AuthGate'
 import { Detail } from './ui/Detail'
+import { Dock } from './ui/Dock'
 import { Hud } from './ui/Hud'
 import { Intro } from './ui/Intro'
 import { Picker } from './ui/Picker'
@@ -33,7 +34,7 @@ function Tree() {
     if (selection) setListOpen(false)
   }, [selection])
 
-  const showList = revealed && (mobile ? listOpen : true)
+  const showList = revealed && mobile && listOpen
 
   return (
     <>
@@ -54,7 +55,8 @@ function Tree() {
           />
           {selection?.type === 'slot' && <Picker key={selection.slot} slot={selection.slot} />}
           {selection?.type === 'ornament' && <Detail key={selection.id} id={selection.id} />}
-          {showList && <WishList onClose={mobile ? () => setListOpen(false) : undefined} />}
+          {!mobile && <Dock />}
+          {showList && <WishList onClose={() => setListOpen(false)} />}
         </>
       )}
       <Toast />

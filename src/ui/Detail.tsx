@@ -67,10 +67,11 @@ function Mine({ id, revealed }: { id: string; revealed: boolean }) {
     <>
       {o.pending && <p className="note-seal">Hanging it up…</p>}
       {!isLetter && !locked && (
-        <>
-          <KindGrid value={o.kind} onChange={(k) => void recolor(id, k, o.color)} allowLetter={false} />
+        <details className="change-look">
+          <summary>Change look</summary>
+          <KindGrid value={o.kind} onChange={(k) => void recolor(id, k, o.color)} allowLetter={false} color={o.color} />
           {isTintable(o.kind) && <Swatches value={o.color} onChange={(c) => void recolor(id, o.kind, c)} />}
-        </>
+        </details>
       )}
       <NoteField
         label={isLetter ? `Your letter to ${other}` : 'Your wish'}

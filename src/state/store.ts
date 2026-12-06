@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { getApi } from '../lib/api'
+import { DEFAULT_COLOR, KINDS } from '../lib/catalog'
 import { UserFacingError, type Ornament, type Role } from '../lib/types'
 
 export type Selection = { type: 'slot'; slot: number } | { type: 'ornament'; id: string } | null
@@ -17,12 +18,15 @@ interface Store {
   selection: Selection
   toast: { id: number; text: string } | null
   introDone: boolean
+  /** The ornament chosen on the shelf, waiting for a slot. */
+  draft: { kind: string; color: string }
 
   boot(): Promise<void>
   signOut(): Promise<void>
   refreshOrnaments(): Promise<void>
   refreshNotes(): Promise<void>
   select(sel: Selection): void
+  setDraft(patch: Partial<{ kind: string; color: string }>): void
   say(text: string): void
   finishIntro(): void
   place(slot: number, kind: string, color: string | null, body: string): Promise<void>
@@ -72,6 +76,7 @@ export const useTree = create<Store>((set, get) => {
     selection: null,
     toast: null,
     introDone: false,
+    draft: { kind: KINDS[0].id, color: DEFAULT_COLOR },
 
     async boot() {
       try {
@@ -115,6 +120,7 @@ export const useTree = create<Store>((set, get) => {
     },
 
     select: (selection) => set({ selection }),
+    setDraft: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
     finishIntro: () => set({ introDone: true }),
     say: (text) => set({ toast: { id: ++toastSeq, text } }),
 

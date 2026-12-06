@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react'
-import { DEFAULT_COLOR, KINDS, LETTER_KIND, LETTER_MAX, PALETTE, WISH_MAX, isTintable } from '../lib/catalog'
+import { KINDS, LETTER_KIND, LETTER_MAX, PALETTE, WISH_MAX, isTintable, kindLabel } from '../lib/catalog'
+import { useMediaQuery } from '../state/hooks'
 import { useTree } from '../state/store'
-import { KindIcon } from './KindIcon'
+import { Thumb } from './Thumb'
 import { Sheet } from './Sheet'
 
-export function KindGrid({ value, onChange, letterTaken, allowLetter }: {
+export function KindGrid({ value, onChange, letterTaken, allowLetter, color }: {
   value: string
   onChange: (k: string) => void
   letterTaken?: boolean
   allowLetter: boolean
+  color?: string | null
 }) {
   const items: { id: string; label: string; disabled?: boolean }[] = KINDS.map((k) => ({ id: k.id, label: k.label }))
   if (allowLetter) items.push({ id: LETTER_KIND, label: letterTaken ? 'Letter (sent)' : 'Letter', disabled: letterTaken })
@@ -23,7 +25,7 @@ export function KindGrid({ value, onChange, letterTaken, allowLetter }: {
           disabled={k.disabled}
           onClick={() => onChange(k.id)}
         >
-          <KindIcon kind={k.id} />
+          <Thumb kind={k.id} color={color} />
           <span>{k.label}</span>
         </button>
       ))}
@@ -78,8 +80,9 @@ export function Picker({ slot }: { slot: number }) {
   const role = useTree((s) => s.role)
   const place = useTree((s) => s.place)
   const select = useTree((s) => s.select)
-  const [kind, setKind] = useState<string>(KINDS[0].id)
-  const [color, setColor] = useState<string>(DEFAULT_COLOR)
+  const { kind, color } = useTree((s) => s.draft)
+  const setDraft = useTree((s) => s.setDraft)
+  const desktop = useMediaQuery('(min-width: 761px)')
   const [body, setBody] = useState('')
 
   const letterTaken = ornaments.some((o) => o.owner_id === userId && o.kind === LETTER_KIND)
@@ -89,8 +92,19 @@ export function Picker({ slot }: { slot: number }) {
 
   return (
     <Sheet title="Hang an ornament" side="left" onClose={() => select(null)}>
-      <KindGrid value={kind} onChange={setKind} letterTaken={letterTaken} allowLetter />
-      {isTintable(kind) && <Swatches value={color} onChange={setColor} />}
+      <div className="chosen">
+        <Thumb kind={kind} color={color} />
+        <p>
+          <strong>{kindLabel(kind)}</strong>
+          <span>{desktop ? 'Change it on the shelf at the right.' : 'Change it below.'}</span>
+        </p>
+      </div>
+      {!desktop && (
+        <>
+          <KindGrid value={kind} onChange={(k) => setDraft({ kind: k })} letterTaken={letterTaken} allowLetter color={color} />
+          {isTintable(kind) && <Swatches value={color} onChange={(c) => setDraft({ color: c })} />}
+        </>
+      )}
       <NoteField
         label={isLetter ? `Your letter to ${other}` : 'A wish (optional)'}
         hint={isLetter ? `Write it here. ${other} can read it on 25 December.` : 'With a wish the ornament glows. Leave it empty for a plain decoration.'}

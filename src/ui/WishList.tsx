@@ -7,8 +7,8 @@ interface Props {
   onClose?: () => void
 }
 
-/** Shown on the right once the wishes are open. One tap focuses that ornament on the tree. */
-export function WishList({ onClose }: Props) {
+/** The wishes, grouped by who hung them. One tap focuses that ornament on the tree. */
+export function WishListBody({ onPick }: { onPick?: () => void }) {
   const ornaments = useTree((s) => s.ornaments)
   const notes = useTree((s) => s.notes)
   const role = useTree((s) => s.role)
@@ -24,7 +24,7 @@ export function WishList({ onClose }: Props) {
   }, [ornaments, notes, role])
 
   return (
-    <Sheet title="All the wishes" side="right" onClose={onClose}>
+    <>
       {groups.map((g) => (
         <section key={g.by} className="wish-group">
           <h3>{g.by === role ? `From you (${g.by})` : `From ${g.by}`} · {g.items.length}</h3>
@@ -37,7 +37,7 @@ export function WishList({ onClose }: Props) {
                   className="wish-item"
                   onClick={() => {
                     select({ type: 'ornament', id: o.id })
-                    onClose?.()
+                    onPick?.()
                   }}
                 >
                   <span className="wish-icon" style={{ color: o.color ?? undefined }}><KindIcon kind={o.kind} /></span>
@@ -49,6 +49,15 @@ export function WishList({ onClose }: Props) {
           </ul>
         </section>
       ))}
+    </>
+  )
+}
+
+/** Phone version: the same list in a bottom sheet. */
+export function WishList({ onClose }: Props) {
+  return (
+    <Sheet title="All the wishes" side="right" onClose={onClose}>
+      <WishListBody onPick={onClose} />
     </Sheet>
   )
 }

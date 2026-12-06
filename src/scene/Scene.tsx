@@ -1,18 +1,21 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
-import { MathUtils, type Group } from 'three'
+import { MathUtils, Vector3, type Group } from 'three'
+import { isTintable } from '../lib/catalog'
 import { SLOTS } from '../lib/slots'
 import { useTree } from '../state/store'
-import { OrnamentMesh } from './OrnamentMesh'
+import { GhostOrnament, OrnamentMesh } from './OrnamentMesh'
 import { Room } from './Room'
 import { SlotMarker } from './SlotMarker'
 import { Tree } from './Tree'
 
 /** The tree model is 8 units tall. At 0.85 it fits on the rug and under the room's top edge. */
 const TREE_SCALE = 0.85
-const HOME = { y: 4.6, z: 16.5, lookY: 3.0 }
-const NEAR = { z: 10.5 }
+
+/** The camera looks into the room's corner from the open side, so walls and floor fill the frame. */
+const VIEW = { yaw: 0.5, dist: 17, y: 4.7, tx: -3.3, ty: 3.2, tz: -1, near: 10.5 }
+const view = () => VIEW
 
 /** Slot angle seen from above, measured from +Z towards +X. */
 const slotAngle = (slot: number) => Math.atan2(SLOTS[slot].position[0], SLOTS[slot].position[2])
@@ -24,7 +27,7 @@ function selectedSlot(): number | null {
   return null
 }
 
-/** Drag sideways to spin the tree. Picking a slot or an ornament turns it to face you. */
+/** Drag sideways to spin the tree. Picking a slot or an ornament turns it to face the camera. */
 function Turntable({ children }: { children: React.ReactNode }) {
   const group = useRef<Group>(null)
   const goal = useRef(0)
@@ -61,8 +64,8 @@ function Turntable({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const slot = selectedSlot()
     if (slot === null) return
-    // Take the nearest equivalent angle so the tree never spins the long way round.
-    const want = -slotAngle(slot)
+    // Face the slot towards the camera, taking the nearest equivalent angle so it never spins the long way.
+    const want = view().yaw - slotAngle(slot)
     const turns = Math.round((goal.current - want) / (Math.PI * 2))
     goal.current = want + turns * Math.PI * 2
   }, [selection, ornaments])
@@ -76,20 +79,30 @@ function Turntable({ children }: { children: React.ReactNode }) {
   return <group ref={group}>{children}</group>
 }
 
-/** Fixed camera that eases in towards the selected slot's height. */
+/** Fixed camera that eases in towards the selected slot. */
 function CameraRig() {
+  const look = useRef(new Vector3(0, 3, 0))
   useFrame(({ camera }, dt) => {
+    const v = view()
     const slot = selectedSlot()
-    const y = slot === null ? HOME.y : SLOTS[slot].position[1] * TREE_SCALE + 0.9
-    const lookY = slot === null ? HOME.lookY : SLOTS[slot].position[1] * TREE_SCALE
-    const z = slot === null ? HOME.z : NEAR.z
+    const sy = slot === null ? 0 : SLOTS[slot].position[1] * TREE_SCALE
+    const pos: [number, number, number] =
+      slot === null
+        ? [v.tx + Math.sin(v.yaw) * v.dist, v.y, v.tz + Math.cos(v.yaw) * v.dist]
+        : [Math.sin(v.yaw) * v.near, sy + 0.9, Math.cos(v.yaw) * v.near]
+    const goal: [number, number, number] = slot === null ? [v.tx, v.ty, v.tz] : [0, sy, 0]
     const k = 1 - Math.exp(-dt * 4)
-    camera.position.y = MathUtils.lerp(camera.position.y, y, k)
-    camera.position.z = MathUtils.lerp(camera.position.z, z, k)
-    const cur = (camera.userData.lookY as number | undefined) ?? HOME.lookY
-    const next = MathUtils.lerp(cur, lookY, k)
-    camera.userData.lookY = next
-    camera.lookAt(0, next, 0)
+    camera.position.set(
+      MathUtils.lerp(camera.position.x, pos[0], k),
+      MathUtils.lerp(camera.position.y, pos[1], k),
+      MathUtils.lerp(camera.position.z, pos[2], k),
+    )
+    look.current.set(
+      MathUtils.lerp(look.current.x, goal[0], k),
+      MathUtils.lerp(look.current.y, goal[1], k),
+      MathUtils.lerp(look.current.z, goal[2], k),
+    )
+    camera.lookAt(look.current)
   })
   return null
 }
@@ -98,6 +111,7 @@ function Ornaments() {
   const ornaments = useTree((s) => s.ornaments)
   const selection = useTree((s) => s.selection)
   const select = useTree((s) => s.select)
+  const draft = useTree((s) => s.draft)
   const taken = useMemo(() => new Set(ornaments.map((o) => o.slot)), [ornaments])
 
   return (
@@ -110,6 +124,9 @@ function Ornaments() {
           onPick={(x) => select({ type: 'ornament', id: x.id })}
         />
       ))}
+      {selection?.type === 'slot' && (
+        <GhostOrnament slot={selection.slot} kind={draft.kind} color={isTintable(draft.kind) ? draft.color : null} />
+      )}
       {SLOTS.map((p, i) =>
         taken.has(i) ? null : (
           <SlotMarker
@@ -152,7 +169,7 @@ export function Scene() {
     <Canvas
       className="scene"
       dpr={[1, 1.5]}
-      camera={{ fov: 35, near: 0.1, far: 120, position: [0, HOME.y, HOME.z] }}
+      camera={{ fov: 35, near: 0.1, far: 120, position: [Math.sin(VIEW.yaw) * VIEW.dist, VIEW.y, Math.cos(VIEW.yaw) * VIEW.dist] }}
       gl={{ powerPreference: 'high-performance' }}
       onPointerMissed={() => select(null)}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true))}

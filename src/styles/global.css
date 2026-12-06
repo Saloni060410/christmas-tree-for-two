@@ -53,6 +53,19 @@ textarea {
   touch-action: none;
 }
 
+/* Wide screens: the room sits in its own card beside the right-hand panel, so only the room and the
+   tree are in view. */
+@media (min-width: 761px) {
+  .scene {
+    inset: var(--space-4) calc(var(--panel-width) + 2 * var(--space-4)) var(--space-4) var(--space-4);
+    width: auto !important;
+    height: auto !important;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-panel);
+  }
+}
+
 .scene-fallback {
   position: fixed;
   inset: 0;

@@ -130,3 +130,36 @@ export function OrnamentMesh({ ornament, selected, onPick }: Props) {
     </group>
   )
 }
+
+/** Preview of the ornament chosen on the shelf, shown at the selected empty slot. */
+export function GhostOrnament({ slot, kind, color }: { slot: number; kind: string; color: string | null }) {
+  const built = useBuilt(kind, color)
+  const swing = useRef<Group>(null)
+  const point = SLOTS[slot]
+
+  useEffect(() => {
+    for (const m of built.materials) {
+      m.transparent = true
+      m.opacity = 0.7
+      m.depthWrite = false
+      m.emissiveMap = null
+      m.emissive.set('#ffd98a')
+      m.emissiveIntensity = 0.3
+      m.needsUpdate = true
+    }
+  }, [built])
+
+  useFrame(({ clock }) => {
+    if (swing.current) swing.current.rotation.z = Math.sin(clock.elapsedTime * 1.4) * 0.06
+  })
+
+  return (
+    <group position={point.position} rotation={[0, point.yaw, 0]}>
+      <group ref={swing}>
+        <group scale={SCALE}>
+          <primitive object={built.root} />
+        </group>
+      </group>
+    </group>
+  )
+}
