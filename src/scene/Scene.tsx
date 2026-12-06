@@ -14,8 +14,11 @@ import { Tree } from './Tree'
 const TREE_SCALE = 0.85
 
 /** The camera looks into the room's corner from the open side, so walls and floor fill the frame. */
-const VIEW = { yaw: 0.5, dist: 15, y: 4.4, tx: 2.2, ty: 3.6, tz: -1.2, near: 10.5 }
-const view = () => VIEW
+const VIEW = { yaw: 0.5, dist: 16.2, y: 4.6, tx: 0, ty: 3.6, tz: 0, near: 10.5 }
+/** With a side panel open on a wide screen, the view slides over so the tree sits in the free space
+ *  to the left of it. The distances differ so the tree is the same size in both views. */
+const VIEW_PANEL = { ...VIEW, dist: 15, y: 4.4, tx: 2.2, tz: -1.2 }
+const view = () => (useTree.getState().panel !== null && window.innerWidth > 760 ? VIEW_PANEL : VIEW)
 
 /** Slot angle seen from above, measured from +Z towards +X. */
 const slotAngle = (slot: number) => Math.atan2(SLOTS[slot].position[0], SLOTS[slot].position[2])
