@@ -59,6 +59,11 @@ export function thumbUrl(id: string): string {
   return `${import.meta.env.BASE_URL}ornaments/${id}.webp`
 }
 
+/** The two people, by the role letter stored in the database. The site shows names, never the letters. */
+export const PERSON = { S: 'Saloni', G: 'Gurpreet' } as const
+export const personName = (role: 'S' | 'G'): string => PERSON[role]
+export const otherRole = (role: 'S' | 'G'): 'S' | 'G' => (role === 'S' ? 'G' : 'S')
+
 /** Strings of lights for the tree. Drawn in code (see scene/TreeLights.tsx). */
 export const LIGHTS = [
   { id: 'off', label: 'None', hint: 'Bare branches' },

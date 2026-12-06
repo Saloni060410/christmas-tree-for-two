@@ -472,6 +472,9 @@
 }
 .tabs button {
   min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  font-size: 0.9rem;
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;

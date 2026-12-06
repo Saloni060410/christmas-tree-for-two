@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LETTER_KIND, LETTER_MAX, WISH_MAX, isTintable, kindLabel } from '../lib/catalog'
+import { LETTER_KIND, LETTER_MAX, WISH_MAX, isTintable, kindLabel, otherRole, personName } from '../lib/catalog'
 import { useRevealed } from '../state/hooks'
 import { useTree } from '../state/store'
 import { KindGrid, NoteField, Swatches } from './Picker'
@@ -16,11 +16,11 @@ export function Detail({ id }: { id: string }) {
   const mine = o.owner_id === userId
   const isLetter = o.kind === LETTER_KIND
   const close = () => select(null)
-  const title = mine ? `Your ${kindLabel(o.kind).toLowerCase()}` : `${kindLabel(o.kind)} from ${o.placed_by}`
+  const title = mine ? `Your ${kindLabel(o.kind).toLowerCase()}` : `${kindLabel(o.kind)} from ${personName(o.placed_by)}`
 
   return (
     <Sheet title={title} side="left" onClose={close}>
-      {mine ? <Mine key={id} id={id} revealed={revealed} /> : <Theirs by={o.placed_by} hasWish={o.has_wish} letter={isLetter} revealed={revealed} text={note} />}
+      {mine ? <Mine key={id} id={id} revealed={revealed} /> : <Theirs by={personName(o.placed_by)} hasWish={o.has_wish} letter={isLetter} revealed={revealed} text={note} />}
     </Sheet>
   )
 }
@@ -51,7 +51,7 @@ function Mine({ id, revealed }: { id: string; revealed: boolean }) {
   const [saving, setSaving] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const isLetter = o.kind === LETTER_KIND
-  const other = role === 'S' ? 'G' : 'S'
+  const other = role ? personName(otherRole(role)) : ''
   const dirty = draft.trim() !== note
   const locked = revealed && o.has_wish
 

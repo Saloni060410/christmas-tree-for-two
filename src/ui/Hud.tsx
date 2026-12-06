@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { SLOT_COUNT } from '../lib/catalog'
+import { SLOT_COUNT, personName } from '../lib/catalog'
 import { useMediaQuery, useNow, useRevealed } from '../state/hooks'
 import { useMusic } from '../state/music'
 import { useTree } from '../state/store'
@@ -53,7 +53,7 @@ export function Hud() {
       <div className="hud-left glass">
         <h1 className="hud-title">Our Christmas Tree</h1>
         <p className="hud-meta">
-          <span className="badge" aria-label={`You are ${role}`}>{role}</span>
+          <span className="badge" aria-label={`You are ${role ? personName(role) : ''}`}>{role ? personName(role) : ''}</span>
           {ornaments.length} of {SLOT_COUNT} hung · {mine} by you
         </p>
         <Countdown />

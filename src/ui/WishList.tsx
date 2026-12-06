@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { otherRole, personName } from '../lib/catalog'
 import { useTree } from '../state/store'
 import { KindIcon } from './KindIcon'
 import { Sheet } from './Sheet'
@@ -16,10 +17,11 @@ export function WishListBody({ onPick }: { onPick?: () => void }) {
 
   const groups = useMemo(() => {
     const withText = ornaments.filter((o) => notes[o.id]).sort((a, b) => a.slot - b.slot)
-    const other = role === 'S' ? 'G' : 'S'
+    const me = role ?? 'S'
+    const other = otherRole(me)
     return [
       { by: other, items: withText.filter((o) => o.placed_by === other) },
-      { by: role, items: withText.filter((o) => o.placed_by === role) },
+      { by: me, items: withText.filter((o) => o.placed_by === me) },
     ]
   }, [ornaments, notes, role])
 
@@ -27,7 +29,7 @@ export function WishListBody({ onPick }: { onPick?: () => void }) {
     <>
       {groups.map((g) => (
         <section key={g.by} className="wish-group">
-          <h3>{g.by === role ? `From you (${g.by})` : `From ${g.by}`} · {g.items.length}</h3>
+          <h3>{g.by === role ? `From you (${personName(g.by)})` : `From ${personName(g.by)}`} · {g.items.length}</h3>
           {g.items.length === 0 && <p className="note-seal">Nothing here yet.</p>}
           <ul>
             {g.items.map((o) => (
@@ -42,7 +44,7 @@ export function WishListBody({ onPick }: { onPick?: () => void }) {
                 >
                   <span className="wish-icon" style={{ color: o.color ?? undefined }}><KindIcon kind={o.kind} /></span>
                   <span className="wish-text">{notes[o.id]}</span>
-                  <span className="badge" aria-label={`From ${o.placed_by}`}>{o.placed_by}</span>
+                  <span className="badge" aria-label={`From ${personName(o.placed_by)}`}>{personName(o.placed_by)}</span>
                 </button>
               </li>
             ))}

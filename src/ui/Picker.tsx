@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { KINDS, LETTER_KIND, LETTER_MAX, PALETTE, WISH_MAX, isTintable, kindLabel } from '../lib/catalog'
+import { KINDS, LETTER_KIND, LETTER_MAX, PALETTE, WISH_MAX, isTintable, kindLabel, otherRole, personName } from '../lib/catalog'
 import { useMediaQuery } from '../state/hooks'
 import { useTree } from '../state/store'
 import { Thumb } from './Thumb'
@@ -87,7 +87,7 @@ export function Picker({ slot }: { slot: number }) {
 
   const letterTaken = ornaments.some((o) => o.owner_id === userId && o.kind === LETTER_KIND)
   const isLetter = kind === LETTER_KIND
-  const other = role === 'S' ? 'G' : 'S'
+  const other = role ? personName(otherRole(role)) : ''
   const text = body.trim()
 
   return (

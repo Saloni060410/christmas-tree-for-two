@@ -1,3 +1,4 @@
+import { personName } from '../lib/catalog'
 import { useTree } from '../state/store'
 import { useMusic } from '../state/music'
 
@@ -10,7 +11,7 @@ export function Intro() {
   return (
     <main className="center-stage intro">
       <div className="glass card">
-        <p className="eyebrow">Signed in as {role}</p>
+        <p className="eyebrow">Signed in as {role ? personName(role) : ''}</p>
         <h1>Our Christmas Tree</h1>
         <p className="lede">
           Hang up to 50 ornaments. Add a wish to any of them and it glows. Everything you write stays sealed

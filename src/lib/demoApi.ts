@@ -23,7 +23,7 @@ export function createDemoApi(): TreeApi {
   const ornaments: Ornament[] = !sample ? [] : [
     mk(0, ME, 'S', 'ball', '#c1272d'),
     mk(4, ME, 'S', 'star', '#e9b44c', 'Dinner at that tiny ramen place, no phones.'),
-    mk(13, ME, 'S', 'letter', '#f4ecdc', 'Dear G, you make every ordinary day feel like a small holiday.'),
+    mk(13, ME, 'S', 'letter', '#f4ecdc', 'Dear Gurpreet, you make every ordinary day feel like a small holiday.'),
     mk(7, THEM, 'G', 'heart', '#e58aa0', 'A slow morning with you and nowhere to be.'),
     mk(22, THEM, 'G', 'bell', '#e9b44c'),
     mk(30, THEM, 'G', 'candy', '#c1272d', 'Learn to make your favourite pasta together.'),
