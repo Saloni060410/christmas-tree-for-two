@@ -14,7 +14,7 @@ import { Tree } from './Tree'
 const TREE_SCALE = 0.85
 
 /** The camera looks into the room's corner from the open side, so walls and floor fill the frame. */
-const VIEW = { yaw: 0.5, dist: 17, y: 4.7, tx: 2.2, ty: 3.2, tz: -1.2, near: 10.5 }
+const VIEW = { yaw: 0.5, dist: 15, y: 4.4, tx: 2.2, ty: 3.6, tz: -1.2, near: 10.5 }
 const view = () => VIEW
 
 /** Slot angle seen from above, measured from +Z towards +X. */
