@@ -38,7 +38,7 @@ const WALL_TILE_X = 8
  *  because the room light falls off with distance and the open side of the room is further from it. */
 const FLOOR_BASE: [number, number, number] = [206, 184, 178]
 /** One floor texture repeat covers this many world units each way: 2 slabs across, 4 rows deep. */
-const FLOOR_TILE = 6.6
+const FLOOR_TILE = 9
 
 /** Small seeded random generator, so the painted texture is the same on every load. */
 function rng(seed: number) {
@@ -117,7 +117,7 @@ function useFloorTexture() {
     const size = 1024
     const brickW = size / 2
     const brickH = size / 4
-    const gap = 13
+    const gap = 10
     const rand = rng(11)
     return makeTexture(size, size, (g) => {
       g.fillStyle = 'rgb(122, 102, 100)'
@@ -132,7 +132,7 @@ function useFloorTexture() {
           const d = (rand() - 0.5) * 16
           g.save()
           g.beginPath()
-          g.roundRect(x, y, w, h, 30)
+          g.roundRect(x, y, w, h, 24)
           g.clip()
           g.fillStyle = `rgb(${FLOOR_BASE.map((c) => Math.round(c + d)).join(',')})`
           g.fillRect(x, y, w, h)
